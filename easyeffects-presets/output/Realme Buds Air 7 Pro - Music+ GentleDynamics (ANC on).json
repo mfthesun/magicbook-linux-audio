@@ -41,7 +41,8 @@
                 "sidechain-reactivity": 10.0,
                 "sidechain-source": "Middle",
                 "solo": false,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band1": {
                 "attack-threshold": -20.0,
@@ -69,7 +70,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 100.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band2": {
                 "attack-threshold": -18.0,
@@ -97,7 +99,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 200.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band3": {
                 "attack-threshold": -16.0,
@@ -125,7 +128,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 400.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band4": {
                 "attack-threshold": -15.0,
@@ -153,7 +157,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 800.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band5": {
                 "attack-threshold": -14.0,
@@ -181,7 +186,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 1600.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band6": {
                 "attack-threshold": -28.0,
@@ -209,7 +215,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 3200.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "band7": {
                 "attack-threshold": -34.0,
@@ -237,7 +244,8 @@
                 "sidechain-source": "Middle",
                 "solo": false,
                 "split-frequency": 8000.0,
-                "stereo-split-source": "Left/Right"
+                "stereo-split-source": "Left/Right",
+                "hold-time": 0.0
             },
             "bypass": false,
             "compressor-mode": "Modern",
@@ -252,7 +260,8 @@
             "sidechain-to-input": -80.01,
             "sidechain-to-link": -80.01,
             "link-to-input": -80.01,
-            "link-to-sidechain": -80.01
+            "link-to-sidechain": -80.01,
+            "dry-wet-balance": 100.0
         },
         "equalizer#0": {
             "bypass": false,
