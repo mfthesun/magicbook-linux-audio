@@ -26,12 +26,19 @@ def validate_equalizer(eq: dict, ctx: str):
             assert float(b["q"]) > 0.0, f"{ctx}.{side}.band{i}: bad q"
 
 
-def validate_compressor(comp: dict, ctx: str, require_833: bool):
+def validate_compressor(comp: dict, ctx: str):
     assert float(comp["ratio"]) >= 1.0, f"{ctx}: ratio < 1"
     assert isinstance(comp.get("sidechain"), dict), f"{ctx}: missing sidechain"
-    if require_833:
-        assert "hold" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'hold'"
-        assert "dry-wet-balance" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'dry-wet-balance'"
+    assert "hold" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'hold'"
+    assert "dry-wet-balance" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'dry-wet-balance'"
+
+
+def validate_multiband_compressor(mbc: dict, ctx: str):
+    assert "dry-wet-balance" in mbc, f"{ctx}: missing EasyEffects 8.3.3 key 'dry-wet-balance'"
+    for i in range(8):
+        b = mbc.get(f"band{i}")
+        assert isinstance(b, dict), f"{ctx}: missing band{i}"
+        assert "hold-time" in b, f"{ctx}.band{i}: missing EasyEffects 8.3.3 key 'hold-time'"
 
 
 def validate_limiter(lim: dict, ctx: str):
@@ -63,12 +70,7 @@ def validate_preset(path: Path, kind: str):
     order = sec.get("plugins_order")
     assert isinstance(order, list) and len(order) > 0, f"{path.name}: empty plugins_order"
 
-    require_833 = (
-        path.name.startswith("Honor MagicBook Pro 16 Reconstructed -")
-        or path.name.startswith("Honor MagicBook Pro 16 Mic -")
-    )
-    if require_833:
-        assert "blocklist" in sec, f"{path.name}: missing 8.3.3 key 'blocklist'"
+    assert "blocklist" in sec, f"{path.name}: missing 8.3.3 key 'blocklist'"
 
     for entry in order:
         assert entry in sec and isinstance(sec[entry], dict), f"{path.name}: missing plugin {entry}"
@@ -78,7 +80,9 @@ def validate_preset(path: Path, kind: str):
         if ptype == "equalizer":
             validate_equalizer(p, ctx)
         elif ptype == "compressor":
-            validate_compressor(p, ctx, require_833=require_833)
+            validate_compressor(p, ctx)
+        elif ptype == "multiband_compressor":
+            validate_multiband_compressor(p, ctx)
         elif ptype == "limiter":
             validate_limiter(p, ctx)
         elif ptype == "deepfilternet":
@@ -90,7 +94,6 @@ def validate_preset(path: Path, kind: str):
             "bass_enhancer",
             "stereo_tools",
             "crosstalk_canceller",
-            "multiband_compressor",
             "crossfeed",
         ):
             assert "bypass" in p, f"{ctx}: missing 'bypass'"

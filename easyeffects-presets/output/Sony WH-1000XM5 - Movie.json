@@ -36,7 +36,9 @@
             "sidechain-to-input": -80.01,
             "sidechain-to-link": -80.01,
             "link-to-input": -80.01,
-            "link-to-sidechain": -80.01
+            "link-to-sidechain": -80.01,
+            "hold": 0.0,
+            "dry-wet-balance": 100.0
         },
         "equalizer#0": {
             "bypass": false,
