@@ -1,12 +1,13 @@
 # Пресеты EasyEffects 8.x — Honor MagicBook Pro 16 (2024), Sony WH-1000XM5, Realme Buds Air 7 Pro
 
-Формат пресетов проверен по исходникам EasyEffects **8.2.9** (последний релиз на 27.09.2026): ключи, названия режимов и диапазоны значений сверены с `*_preset.cpp` и `.kcfg` из репозитория wwmm/easyeffects. **EasyEffects 7.x эти файлы не загрузит** — форматы 7 и 8 несовместимы.
+Формат пресетов проверен по исходникам EasyEffects **8.2.9** и обновлён под схему **8.3.3** (включая `blocklist`, `compressor#0.hold` и `compressor#0.dry-wet-balance`): ключи, названия режимов и диапазоны значений сверены с бинарником и `.ttl` из Flatpak `com.github.wwmm.easyeffects`. **EasyEffects 7.x эти файлы не загрузит** — форматы 7 и 8 несовместимы.
 
 ## Что внутри
 
 | Пресет | Цепочка | Для чего |
 |---|---|---|
-| **Honor MagicBook Pro 16 Factory - Standard / Movie / Voice** | HPF 90 Гц 24 дБ/окт → заводской EQ из драйвера Honor → компрессор → Limiter | **основной вариант** для всех 6 динамиков после установки фикса |
+| **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music** | `bass_enhancer` → `compressor` → `equalizer` (Histen + Awinic `DarwinMec`) → `crosstalk_canceller` → `stereo_tools` → `limiter` | **рекомендуемый реконструированный тракт** (CC0-1.0, см. ниже) |
+| **Honor MagicBook Pro 16 Factory - Standard / Movie / Voice** | HPF 90 Гц 24 дБ/окт → заводской EQ из драйвера Honor (`Darwin`) → компрессор → Limiter | базовый заводской EQ для всех 6 динамиков |
 | **Honor MagicBook Pro 16 Mic - Calls** (вход) | HPF 90 Гц → RNNoise → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: созвоны, пары |
 | **Sony WH-1000XM5 - Music** | AutoEQ (oratory1990, цель Harman) → Limiter | эталонное звучание |
 | **Sony WH-1000XM5 - Music (alt Rtings)** | AutoEQ (Rtings, B&K 5128) → Limiter | альтернативная коррекция по другому стенду — сравните с основной |
@@ -42,6 +43,13 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 - Пресет «Mic - Calls» — универсальная обработка для 2 цифровых микрофонов (DMIC, работают только с драйвером SOF).
 - В SOF есть встроенное формирование луча: `alsamixer` → F6 → sof-hda-dsp → F4 → включите `Dmic0 Capture TDFB beam switch` — меньше шума сбоку.
 - Уровень — регулятор `Dmic0` там же. В Windows за шумоподавление отвечает закрытый модуль Fortemedia; RNNoise в EasyEffects — его замена.
+
+## Пресеты Honor Reconstructed (`CC0 1.0`, EasyEffects 8.3.3)
+
+Пресеты `Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music` воспроизводят полный тракт Windows APO (`XistenLspa7.2.dll` + `AwinicSKTuneAPOMEC.dll` / `DarwinMec`, подробности — в `../research/windows-driver/`):
+- **Линейная АЧХ (`equalizer#0`)**: объединяет профильный EQ Histen (`30161` для Standard, `30421` для Cinema, `30401` для Music) и статический EQ + HPF 50 Гц из `DarwinMec`. Отклонение от точной модели Windows в полосе 30 Гц–18 кГц — **0,016–0,018 дБ** (проверяется скриптом `../research/windows-driver/dsp/verify_ee_eq_fit.py`).
+- **Аппроксимация нелинейных стадий**: адаптивное извлечение центра Space Audio заменено на `crosstalk_canceller#0` (`200`/`300 мкс`) + `stereo_tools#0`, полиномиальный синтез баса — на `bass_enhancer#0`, динамический EQ Awinic MSE — на `compressor#0` (с `hold` и `dry-wet-balance`), а защита динамиков MEC (`vmax`/`xmax`) — на HPF 50 Гц и `limiter#0` (`-1,0 дБ`, 4x oversampling).
+- **Лицензия**: эти 3 пресета переданы в общественное достояние по **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).
 
 ## Пресеты Honor Factory
 
