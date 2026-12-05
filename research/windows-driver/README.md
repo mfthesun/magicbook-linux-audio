@@ -33,8 +33,9 @@
 - Секция A (~3404, зависит от режима): Standard — HPF 90 Гц 24 дБ/окт, Peak 200 −3 Q6, 450 −2 Q1, 500 −2.5 Q6, 600 −4 Q15, 4800 −6 Q6; Movie и Voice — см. `easyeffects-presets/tools/gen.py`.
 - Не расшифровано: таблицы DRC (пороги −15…−120 дБ, ~4380–5300), виртуальный бас (HPF 50/60, LPF 80, Peak 110/130 — ~1776), тип 7, секции 2036–3016.
 
-## Идеи на будущее
+## Расшифровка DSP-тракта динамиков (clean-room)
 
-- Дорасшифровать DRC и виртуальный бас по структуре записей.
-- Чёрный ящик: прогнать APO-DLL под Wine через свой хост (тестовые сигналы → АЧХ, поведение DRC) или записать выход в Windows.
-- Honor Histen: параметры — безымянные массивы, без кода почти не разобрать.
+- [histen-space-audio.md](histen-space-audio.md) — Honor Histen Space Audio (`XistenLspa7.2.dll`): STFT 1024/960/480, 43 полосы, флаги `NV`/`EXT` и сведение центра.
+- [awinic-sktune-mec.md](awinic-sktune-mec.md) — Awinic SKTune MEC (`AwinicSKTuneAPOMEC.dll` + `lib_apo_awinic_mec.dll`): non-IV защита напряжения и хода диффузора (`xmodel`), статический EQ `DarwinMec`.
+- [apo-mapping-and-buffers.md](apo-mapping-and-buffers.md) — маппинг `honorAlgoMode → iawareScene → XML`, чанки по `480` фреймов, граница `float32 ↔ PCM24` и сцена `Bypass`.
+- [`dsp/`](dsp/README.md) — автономные Python-модели для верификации (`histen_stereo.py`, `awinic_mec.py`, `verify_ee_eq_fit.py`).
