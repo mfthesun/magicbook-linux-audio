@@ -31,7 +31,11 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 
 ## Автозагрузка по устройству
 
-*Presets → Autoload*: привяжите «Honor MagicBook Pro 16 Reconstructed - Standard» к встроенным динамикам, «Sony WH-1000XM5 - Music» — к XM5, «Realme … (ANC on)» — к Realme, а на вкладке Input — «Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet)» к встроенному микрофону. Сценарии (`Cinema`/`Music`) переключайте вручную или через GNOME-расширение *EasyEffects Preset Selector*.
+`./install.sh --autoload` автоматически настраивает Autoload для встроенных динамиков, цифрового микрофона и подключённых в момент запуска Bluetooth-наушников (**Sony WH-1000XM5** и **Realme Buds Air 7 Pro**). Скрипт считывает актуальные имена узлов PipeWire 1.6+ (`bluez_output.XX:XX:XX:XX:XX:XX`, игнорируя внутренние узлы `Audio/Sink/Internal`) и локализованные названия маршрутов из `pw-dump` (например, `Наушники` в русской локали вместо `Headset`).
+
+**Особенности WirePlumber 0.5 (`default-nodes`):** после первого сопряжения новой Bluetooth-гарнитуры выберите её **один раз** устройством вывода по умолчанию (в настройках звука рабочего стола или через `wpctl set-default <id>`), чтобы WirePlumber запомнил её приоритет выше встроенных динамиков. Не переключайте вывод вручную обратно на встроенные динамики при отключении наушников — PipeWire сам вернёт звук на динамики, сохранив гарнитуру выше в истории.
+
+Сценарии (`Cinema`/`Music`/`Night`) переключайте вручную или через GNOME-расширение *EasyEffects Preset Selector*.
 
 ## Настройки самих устройств
 
@@ -51,7 +55,7 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 Пресеты `Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music / Night` воспроизводят полный тракт Windows APO (`XistenLspa7.2.dll` + `AwinicSKTuneAPOMEC.dll` / `DarwinMec`, подробности — в `../research/windows-driver/`) в точном порядке стадий (`Space/Bass → EQ → [Loudness] → MBC → Limiter`):
 - **Линейная АЧХ (`equalizer#0`)**: объединяет профильный EQ Histen (`30161` для Standard, `30421` для Cinema, `30401` для Music) и статический EQ + HPF 50 Гц из `DarwinMec`. Отклонение от точной модели Windows в полосе 30 Гц–18 кГц — **0,016–0,018 дБ** (проверяется скриптом `../research/windows-driver/dsp/verify_ee_eq_fit.py`).
 - **Аппроксимация нелинейных стадий**: адаптивное извлечение центра Space Audio заменено на `crosstalk_canceller#0` (`200`/`300 мкс`) + `stereo_tools#0`, полиномиальный синтез баса — на `bass_enhancer#0`, динамический EQ Awinic MSE (`110/200 Гц`) и защита хода диффузора MEC (`xmodel`) — на 3-полосный `multiband_compressor#0` (с отдельным жёстким лимитированием полосы `< 200 Гц`, `ratio 6:1`, `hold 10 мс`, `release 100 мс`), а защита по напряжению — на HPF 50 Гц и `limiter#0` (`-1,0 дБ`, 4x oversampling).
-- **Лицензия**: эти 3 пресета переданы в общественное достояние по **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).
+- **Лицензия**: эти 4 пресета переданы в общественное достояние по **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).
 
 ## Пересборка пресетов
 

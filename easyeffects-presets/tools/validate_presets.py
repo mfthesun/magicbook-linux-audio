@@ -46,10 +46,14 @@ def validate_multiband_compressor(mbc: dict, ctx: str):
         b = mbc.get(f"band{i}")
         assert isinstance(b, dict), f"{ctx}: missing band{i}"
         assert "hold-time" in b, f"{ctx}.band{i}: missing EasyEffects 8.3.3 key 'hold-time'"
+        rt = float(b["release-threshold"])
+        assert -80.01 <= rt <= 0.0, f"{ctx}.band{i}: release-threshold {rt} outside [-80.01, 0.0]"
 
 
 def validate_limiter(lim: dict, ctx: str):
     assert float(lim["threshold"]) <= 0.0, f"{ctx}: threshold > 0 dBFS"
+    rel = float(lim["release"])
+    assert 0.01 <= rel <= 20.0, f"{ctx}: release {rel} outside [0.01, 20.0]"
 
 
 def validate_deepfilternet(dfn: dict, ctx: str):

@@ -17,6 +17,49 @@ def check(label: str, ok: bool, detail: str = ""):
     return ok
 
 
+def build_route_map(dump: list[dict]) -> dict[tuple[int, int, str], str]:
+    routes: dict[tuple[int, int, str], str] = {}
+    for obj in dump:
+        if obj.get("type") != "PipeWire:Interface:Device":
+            continue
+        dev_id = obj.get("id")
+        if dev_id is None:
+            continue
+        for route in obj.get("info", {}).get("params", {}).get("Route", []):
+            direction = route.get("direction", "")
+            desc = route.get("description", "")
+            if not direction or not desc:
+                continue
+            indices = set(route.get("devices", []))
+            if "device" in route:
+                indices.add(route["device"])
+            for idx in indices:
+                routes[(dev_id, idx, direction)] = desc
+    return routes
+
+
+def get_default_sink(dump: list[dict]) -> str:
+    for obj in dump:
+        if obj.get("type") != "PipeWire:Interface:Metadata":
+            continue
+        if obj.get("props", {}).get("metadata.name") != "default":
+            continue
+        for item in obj.get("metadata", []):
+            if item.get("key") == "default.audio.sink":
+                val = item.get("value")
+                if isinstance(val, dict):
+                    return val.get("name", "")
+    return ""
+
+
+def normalize_bt_mac(node_name: str) -> str:
+    if not node_name.startswith("bluez_output."):
+        return ""
+    body = node_name[len("bluez_output."):]
+    body = body.split(".", 1)[0]
+    return body.replace("_", ":").upper()
+
+
 def main():
     print(f"Kernel: {platform.release()}")
 
@@ -27,7 +70,28 @@ def main():
         check("PipeWire (pw-dump)", False, str(exc))
         sys.exit(1)
 
-    names = [o.get("info", {}).get("props", {}).get("node.name", "") for o in dump]
+    routes = build_route_map(dump)
+    default_sink = get_default_sink(dump)
+
+    nodes_by_name: dict[str, dict] = {}
+    bt_sinks: dict[str, tuple[int, str, str]] = {}  # mac -> (id, node.name, route_desc)
+    names: list[str] = []
+
+    for obj in dump:
+        if obj.get("type") != "PipeWire:Interface:Node":
+            continue
+        props = obj.get("info", {}).get("props", {})
+        name = props.get("node.name", "")
+        media_class = props.get("media.class", "")
+        if not name:
+            continue
+        names.append(name)
+        nodes_by_name[name] = props
+        if media_class == "Audio/Sink" and name.startswith("bluez_output."):
+            mac = normalize_bt_mac(name)
+            rdesc = routes.get((props.get("device.id"), props.get("card.profile.device"), "Output"), "")
+            bt_sinks[mac] = (obj.get("id", -1), name, rdesc)
+
     has_spk = any("HiFi__Speaker__sink" in n for n in names)
     has_mic = any("HiFi__Mic1__source" in n for n in names)
     has_ee = any(n == "easyeffects_sink" for n in names)
@@ -39,6 +103,15 @@ def main():
     check("Native PipeWire filter-chain", not (has_ee and has_pw_fc),
           "CONFLICT: both EasyEffects and native filter-chain are active!" if (has_ee and has_pw_fc)
           else ("active (standalone)" if has_pw_fc else "not loaded (no conflict)"))
+
+    if bt_sinks and "HiFi__Speaker__sink" in default_sink:
+        first_id, first_name, _ = next(iter(bt_sinks.values()))
+        check(
+            "Default sink vs connected BT",
+            False,
+            f"default.audio.sink is Speaker while {first_name} is connected; "
+            f"select it once in Sound settings or run `wpctl set-default {first_id}`",
+        )
 
     # 2. Check ~/.config/pipewire/pipewire.conf.d/ conflict file
     pw_conf = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "pipewire/pipewire.conf.d/90-honor-magicbook-pro-16-speakers.conf"
@@ -55,6 +128,7 @@ def main():
         irs = base / "irs/WDR Control Room 1 BRIR (KU100, True Stereo, 48kHz).irs"
         check(f"{label} WDR BRIR IRS", irs.is_file(), str(irs.name))
         for kind in ("output", "input"):
+            direction = "Output" if kind == "output" else "Input"
             al_dir = base / "autoload" / kind
             if not al_dir.exists():
                 continue
@@ -62,7 +136,24 @@ def main():
                 try:
                     d = json.loads(p.read_text(encoding="utf-8"))
                     target = base / kind / f"{d['preset-name']}.json"
-                    check(f"{label} autoload [{kind}] {p.stem}", target.is_file(), d["preset-name"])
+                    ok = target.is_file()
+                    detail = d["preset-name"]
+                    dev = d.get("device", "")
+                    prof = d.get("device-profile", "")
+                    if ok and dev.startswith("bluez_output."):
+                        mac = normalize_bt_mac(dev)
+                        if mac in bt_sinks:
+                            _, live_name, live_route = bt_sinks[mac]
+                            if dev != live_name or (live_route and prof != live_route):
+                                ok = False
+                                detail = f"stale BT autoload; expected {live_name}:{live_route}"
+                    elif ok and dev in nodes_by_name:
+                        props = nodes_by_name[dev]
+                        live_route = routes.get((props.get("device.id"), props.get("card.profile.device"), direction), "")
+                        if live_route and prof != live_route:
+                            ok = False
+                            detail = f"route mismatch ({prof!r} != {live_route!r}); expected {dev}:{live_route}"
+                    check(f"{label} autoload [{kind}] {p.stem}", ok, detail)
                 except Exception as exc:
                     check(f"{label} autoload [{kind}] {p.name}", False, str(exc))
 
