@@ -1,6 +1,6 @@
 # MagicBook Linux Audio
 
-**EN:** Linux audio for the HONOR MagicBook Pro 16 2024 (DRA-XX, Intel Meteor Lake, Realtek ALC256 `1ee7:204e`): a driver fix for the top speakers (tweeters) that stay silent under Linux and for the wired headset microphone (DKMS, any distro, Secure Boot aware; both fixes are accepted upstream, see below), EasyEffects 8.3.3 presets (both Factory speaker EQ and full clean-room reconstructed Histen + Awinic `DarwinMec` DSP presets with `< 0.02 dB` linear EQ fit across 30 Hz–18 kHz, built-in mic, Sony WH-1000XM5 and Realme Buds Air 7 Pro via AutoEq) and static clean-room documentation on the Windows audio APO stack.
+**EN:** Linux audio for the HONOR MagicBook Pro 16 2024 (DRA-XX, Intel Meteor Lake, Realtek ALC256 `1ee7:204e`): a driver fix for the top speakers (tweeters) that stay silent under Linux and for the wired headset microphone (DKMS, any distro, Secure Boot aware; both fixes are accepted upstream, see below), EasyEffects 8.3.3 presets (clean-room reconstructed Histen + Awinic `DarwinMec` speaker DSP presets with `< 0.02 dB` linear EQ fit across 30 Hz–18 kHz, DeepFilterNet built-in mic, Sony WH-1000XM5 and Realme Buds Air 7 Pro via AutoEq) and static clean-room documentation on the Windows audio APO stack.
 
 Звук в Linux на HONOR MagicBook Pro 16 2024 (DRA-XX) и пресеты EasyEffects.
 
@@ -8,7 +8,7 @@
 |---|---|
 | `speakers-fix/` | исправление драйвера: верхние динамики (твитеры) и микрофон проводной гарнитуры; установка через DKMS или вручную на любом дистрибутиве, поддержка Secure Boot, патчи для ядра |
 | `headset-mic/` | микрофон гарнитуры: причина, проверка, скрипты замеров |
-| `easyeffects-presets/` | пресеты EasyEffects 8.x (проверено на 8.3.3): динамики ноутбука (заводской EQ `Factory` и реконструированный тракт Histen + Awinic `DarwinMec` — `Reconstructed`), встроенный микрофон, Sony WH-1000XM5, Realme Buds Air 7 Pro (AutoEQ) |
+| `easyeffects-presets/` | пресеты EasyEffects 8.x (проверено на 8.3.3): динамики ноутбука (реконструированный тракт Histen + Awinic `DarwinMec` — `Reconstructed`), встроенный микрофон (`DeepFilterNet`), Sony WH-1000XM5, Realme Buds Air 7 Pro (AutoEQ) |
 | `research/` | clean-room разбор Windows-драйвера Honor (Histen Space Audio, Awinic SKTune MEC, буферы APO), скрипты верификации и аппаратные данные (сырые файлы — в `raw/`, не в git) |
 
 Порядок: сначала `speakers-fix/install.sh`, затем `easyeffects-presets/install.sh`.
