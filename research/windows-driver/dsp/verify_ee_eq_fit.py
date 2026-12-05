@@ -107,6 +107,7 @@ def main():
         "Honor MagicBook Pro 16 Reconstructed - Standard.json": 30161,
         "Honor MagicBook Pro 16 Reconstructed - Cinema.json": 30421,
         "Honor MagicBook Pro 16 Reconstructed - Music.json": 30401,
+        "Honor MagicBook Pro 16 Reconstructed - Night.json": 30161,
     }
     for fname, pid in mapping.items():
         h_ba = [histen_lattice_biquad(f, g, q) for f, g, q in HISTEN_LATTICE_BANDS[pid]]

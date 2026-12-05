@@ -8,7 +8,8 @@
 |---|---|
 | `speakers-fix/` | исправление драйвера: верхние динамики (твитеры) и микрофон проводной гарнитуры; установка через DKMS или вручную на любом дистрибутиве, поддержка Secure Boot, патчи для ядра |
 | `headset-mic/` | микрофон гарнитуры: причина, проверка, скрипты замеров |
-| `easyeffects-presets/` | пресеты EasyEffects 8.x (проверено на 8.3.3): динамики ноутбука (реконструированный тракт Histen + Awinic `DarwinMec` — `Reconstructed`), встроенный микрофон (`DeepFilterNet`), Sony WH-1000XM5, Realme Buds Air 7 Pro (AutoEQ) |
+| `easyeffects-presets/` | пресеты EasyEffects 8.x (проверено на 8.3.3): динамики ноутбука (`Reconstructed` Standard/Cinema/Music/Night), встроенный микрофон (`DeepFilterNet`), Sony WH-1000XM5, Realme Buds Air 7 Pro (AutoEQ + WDR BRIR), умный `install.sh --autoload --doctor` |
+| `pipewire-filter-chain/` | нативный `filter-chain` для PipeWire без GUI/EasyEffects (динамики ноутбука) |
 | `research/` | clean-room разбор Windows-драйвера Honor (Histen Space Audio, Awinic SKTune MEC, буферы APO), скрипты верификации и аппаратные данные (сырые файлы — в `raw/`, не в git) |
 
 Порядок: сначала `speakers-fix/install.sh`, затем `easyeffects-presets/install.sh`.
@@ -25,7 +26,7 @@
 
 ## Лицензии и общественное достояние
 
-- **Общественное достояние (`CC0 1.0 Universal`, см. [LICENSE-CC0-1.0](LICENSE-CC0-1.0))**: все собственные исследовательские заметки и спецификации (`research/`), clean-room скрипты верификации DSP (`research/windows-driver/dsp/`), валидатор пресетов (`easyeffects-presets/tools/validate_presets.py`), реконструированные пресеты **`easyeffects-presets/output/Honor MagicBook Pro 16 Reconstructed - *.json`**, а также входной пресет **`easyeffects-presets/input/Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet).json`** переданы в общественное достояние для свободного использования любым человеком без ограничений. Автоматическая проверка пресетов и точности АЧХ настроена через GitHub Actions (`.github/workflows/ci.yml`).
+- **Общественное достояние (`CC0 1.0 Universal`, см. [LICENSE-CC0-1.0](LICENSE-CC0-1.0))**: все собственные исследовательские заметки и спецификации (`research/`), clean-room скрипты верификации DSP (`research/windows-driver/dsp/`), нативный PipeWire `filter-chain` (`pipewire-filter-chain/`), утилиты `easyeffects-presets/tools/` (кроме `deps/`), реконструированные пресеты **`easyeffects-presets/output/Honor MagicBook Pro 16 Reconstructed - *.json`**, а также входной пресет **`easyeffects-presets/input/Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet).json`** переданы в общественное достояние для свободного использования любым человеком без ограничений. Автоматическая проверка пресетов и точности АЧХ настроена через GitHub Actions (`.github/workflows/ci.yml`).
   - *Clean-room примечание*: вся реконструкция выполнена исключительно методом статического анализа для обеспечения совместимости с Linux (PipeWire / EasyEffects). Проприетарные бинарные файлы, прошивки и таблицы производителей (HONOR, Realtek, Awinic, DTS) не публикуются; товарные знаки принадлежат их правообладателям.
 - `speakers-fix/` — GPL-2.0 (код для ядра Linux).
-- `easyeffects-presets/` (остальные пресеты) — GPL-3.0 (использует многополосный компрессор из [GentleDynamics](https://github.com/droidwayin/GentleDynamics), GPL-3.0); коррекции наушников — из [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT).
+- `easyeffects-presets/` (остальные пресеты и сторонние ресурсы) — см. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): многополосный компрессор из [GentleDynamics](https://github.com/droidwayin/GentleDynamics) (GPL-3.0), коррекции наушников из [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT), импульс `WDR Control Room 1 BRIR (KU100)` из набора TH Köln (CC BY-SA 3.0).

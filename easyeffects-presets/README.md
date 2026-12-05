@@ -6,15 +6,16 @@
 
 | Пресет | Цепочка | Для чего |
 |---|---|---|
-| **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music** | `bass_enhancer` → `multiband_compressor` (3 полосы: `<200 Гц`, `200–3500 Гц`, `>3500 Гц`) → `equalizer` (Histen + Awinic `DarwinMec`) → `crosstalk_canceller` → `stereo_tools` → `limiter` | **основной тракт** для всех 6 динамиков (CC0-1.0, см. ниже) |
+| **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music / Night** | `crosstalk_canceller` → `stereo_tools` → `bass_enhancer` → `equalizer` (Histen + Awinic `DarwinMec`) → `[loudness в Night]` → `multiband_compressor` → `limiter` | **основной тракт** для всех 6 динамиков (CC0-1.0; `Night` — для тихой громкости 15–30%) |
 | **Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet)** (вход) | HPF 90 Гц → DeepFilterNet → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: созвоны, пары (EasyEffects 8.3.3, CC0-1.0) |
 | **Sony WH-1000XM5 - Music** | AutoEQ (oratory1990, цель Harman) → Limiter | эталонное звучание |
 | **Sony WH-1000XM5 - Music (alt Rtings)** | AutoEQ (Rtings, B&K 5128) → Limiter | альтернативная коррекция по другому стенду — сравните с основной |
 | **Sony WH-1000XM5 - Music (alt Super Review)** | AutoEQ (Super Review) → Limiter | альтернативная коррекция (больше ВЧ/воздуха) |
 | **Sony WH-1000XM5 - Music+ GentleDynamics** | 18 Гц HPF → 8-полосный MBC GentleDynamics → AutoEQ → Limiter | «живее» и детальнее на тихой громкости |
 | **Sony WH-1000XM5 - Movie** | компрессор диалогов → AutoEQ → Crossfeed → Limiter | фильмы: ровная громкость речи, меньше «звука внутри головы» |
-| **Realme Buds Air 7 Pro - Music / Music+ / Movie (ANC on)** | то же, AutoEQ по замеру с ANC | с включённым шумодавом |
-| **Realme Buds Air 7 Pro - Music / Music+ / Movie (ANC off)** | то же, AutoEQ по замеру без ANC | с выключенным шумодавом / прозрачностью |
+| **Sony WH-1000XM5 - Movie (Binaural Room)** | компрессор диалогов → AutoEQ → Convolver (`WDR Control Room 1 BRIR`) → Limiter | фильмы с эффектом студийной комнаты (TH Köln KU100, CC BY-SA 3.0) |
+| **Realme Buds Air 7 Pro - Music / Music+ / Movie / Movie (Binaural Room) (ANC on)** | то же, AutoEQ по замеру с ANC | с включённым шумодавом |
+| **Realme Buds Air 7 Pro - Music / Music+ / Movie / Movie (Binaural Room) (ANC off)** | то же, AutoEQ по замеру без ANC | с выключенным шумодавом / прозрачностью |
 
 Источники коррекции: AutoEq — `oratory1990/Sony WH-1000XM5`, `Rtings/Sony WH-1000XM5`, `Regan Cipher/realme Buds Air 7 Pro (ANC on|off)`. Предусилитель (Preamp) из AutoEq стоит в Input gain эквалайзера, фильтры — в режиме `APO (DR)`, как делает встроенный импорт EasyEffects.
 MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/GentleDynamics) (GPL-3.0) и поставлен **перед** AutoEQ, как рекомендует автор.
@@ -25,7 +26,7 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 
 1. Проверьте версию: `easyeffects --version` (или `apt policy easyeffects`). Нужна **8.x**. Если в репозитории 7.x — поставьте Flatpak: `flatpak install flathub com.github.wwmm.easyeffects`.
 2. Для полного набора плагинов: `sudo apt install lsp-plugins-lv2 calf-plugins zam-plugins mda-lv2` (в EE 8 большая часть эффектов уже встроена, но лишним не будет).
-3. Распакуйте архив и запустите `./install.sh` — он скопирует пресеты (`output` и `input`) в папки EasyEffects (нативную и/или Flatpak). Можно и вручную: *Presets → Import*.
+3. Распакуйте архив и запустите `./install.sh --autoload --doctor` — он скопирует пресеты (`output`, `input`) и импульсы (`irs`) в папки EasyEffects (нативную и/или Flatpak), автоматически настроит Autoload для динамиков и микрофона и проверит тракт. Можно и вручную: *Presets → Import*.
 4. В настройках EasyEffects включите **Launch at startup / Background service**, иначе после закрытия окна обработка остановится.
 
 ## Автозагрузка по устройству
@@ -47,7 +48,7 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 
 ## Пресеты Honor Reconstructed (`CC0 1.0`, EasyEffects 8.3.3)
 
-Пресеты `Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music` воспроизводят полный тракт Windows APO (`XistenLspa7.2.dll` + `AwinicSKTuneAPOMEC.dll` / `DarwinMec`, подробности — в `../research/windows-driver/`):
+Пресеты `Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music / Night` воспроизводят полный тракт Windows APO (`XistenLspa7.2.dll` + `AwinicSKTuneAPOMEC.dll` / `DarwinMec`, подробности — в `../research/windows-driver/`) в точном порядке стадий (`Space/Bass → EQ → [Loudness] → MBC → Limiter`):
 - **Линейная АЧХ (`equalizer#0`)**: объединяет профильный EQ Histen (`30161` для Standard, `30421` для Cinema, `30401` для Music) и статический EQ + HPF 50 Гц из `DarwinMec`. Отклонение от точной модели Windows в полосе 30 Гц–18 кГц — **0,016–0,018 дБ** (проверяется скриптом `../research/windows-driver/dsp/verify_ee_eq_fit.py`).
 - **Аппроксимация нелинейных стадий**: адаптивное извлечение центра Space Audio заменено на `crosstalk_canceller#0` (`200`/`300 мкс`) + `stereo_tools#0`, полиномиальный синтез баса — на `bass_enhancer#0`, динамический EQ Awinic MSE (`110/200 Гц`) и защита хода диффузора MEC (`xmodel`) — на 3-полосный `multiband_compressor#0` (с отдельным жёстким лимитированием полосы `< 200 Гц`, `ratio 6:1`, `hold 10 мс`, `release 100 мс`), а защита по напряжению — на HPF 50 Гц и `limiter#0` (`-1,0 дБ`, 4x oversampling).
 - **Лицензия**: эти 3 пресета переданы в общественное достояние по **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).

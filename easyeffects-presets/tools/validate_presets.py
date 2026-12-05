@@ -9,8 +9,15 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PRESETS_ROOT = REPO_ROOT / "easyeffects-presets"
+SCHEMA_PATH = Path(__file__).resolve().parent / "easyeffects-schema.json"
 
 EQ_TYPES = {"Bell", "Hi-pass", "Lo-pass", "Hi-shelf", "Lo-shelf", "Notch", "Bandpass", "Allpass"}
+
+
+def load_schema() -> dict:
+    if SCHEMA_PATH.is_file():
+        return json.loads(SCHEMA_PATH.read_text(encoding="utf-8")).get("plugins", {})
+    return {}
 
 
 def validate_equalizer(eq: dict, ctx: str):
@@ -61,7 +68,19 @@ def validate_deepfilternet(dfn: dict, ctx: str):
         assert key in dfn, f"{ctx}: missing deepfilternet key '{key}'"
 
 
-def validate_preset(path: Path, kind: str):
+def validate_loudness(ld: dict, ctx: str):
+    for key in ("bypass", "clipping", "clipping-range", "fft", "iir-approximation", "mode", "std", "volume"):
+        assert key in ld, f"{ctx}: missing loudness key '{key}'"
+
+
+def validate_convolver(cv: dict, ctx: str):
+    kname = cv.get("kernel-name", "")
+    assert kname, f"{ctx}: empty kernel-name"
+    irs = PRESETS_ROOT / "irs" / f"{kname}.irs"
+    assert irs.is_file(), f"{ctx}: missing IRS file {irs}"
+
+
+def validate_preset(path: Path, kind: str, schema: dict):
     data = json.loads(path.read_text(encoding="utf-8"))
     assert list(data.keys()) == [kind], f"{path.name}: top-level keys must be [{kind}]"
     sec = data[kind]
@@ -87,6 +106,10 @@ def validate_preset(path: Path, kind: str):
             validate_limiter(p, ctx)
         elif ptype == "deepfilternet":
             validate_deepfilternet(p, ctx)
+        elif ptype == "loudness":
+            validate_loudness(p, ctx)
+        elif ptype == "convolver":
+            validate_convolver(p, ctx)
         elif ptype in (
             "autogain",
             "filter",
@@ -100,12 +123,22 @@ def validate_preset(path: Path, kind: str):
         else:
             raise AssertionError(f"{ctx}: unsupported plugin type {ptype}")
 
+        if ptype in schema:
+            allowed = set(schema[ptype]["json_keys"])
+            if ptype == "equalizer":
+                allowed |= {"num-bands", "left", "right"}
+            elif ptype == "multiband_compressor":
+                allowed |= {f"band{i}" for i in range(8)}
+            unknown = set(p.keys()) - allowed
+            assert not unknown, f"{ctx}: unknown keys vs easyeffects-schema.json: {sorted(unknown)}"
+
 
 def main():
+    schema = load_schema()
     count = 0
     for kind in ("output", "input"):
         for p in sorted((PRESETS_ROOT / kind).glob("*.json")):
-            validate_preset(p, kind)
+            validate_preset(p, kind, schema)
             count += 1
             print(f"OK [{kind}] {p.name}")
     assert count > 0, "No presets found"
