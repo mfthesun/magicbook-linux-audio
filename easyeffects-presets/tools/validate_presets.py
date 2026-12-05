@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Standalone EasyEffects 8.x/8.3.3 preset JSON validator (stdlib only).
+
+SPDX-License-Identifier: CC0-1.0
+"""
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+PRESETS_ROOT = REPO_ROOT / "easyeffects-presets"
+
+EQ_TYPES = {"Bell", "Hi-pass", "Lo-pass", "Hi-shelf", "Lo-shelf", "Notch", "Bandpass", "Allpass"}
+
+
+def validate_equalizer(eq: dict, ctx: str):
+    assert isinstance(eq.get("num-bands"), int) and 1 <= eq["num-bands"] <= 32, f"{ctx}: bad num-bands"
+    for side in ("left", "right"):
+        ch = eq.get(side)
+        assert isinstance(ch, dict) and len(ch) == eq["num-bands"], f"{ctx}.{side}: band count mismatch"
+        for i in range(eq["num-bands"]):
+            b = ch.get(f"band{i}")
+            assert isinstance(b, dict), f"{ctx}.{side}.band{i}: missing"
+            assert b.get("type") in EQ_TYPES, f"{ctx}.{side}.band{i}: unknown type {b.get('type')}"
+            assert 0 < float(b["frequency"]) < 24000.0, f"{ctx}.{side}.band{i}: bad frequency"
+            assert float(b["q"]) > 0.0, f"{ctx}.{side}.band{i}: bad q"
+
+
+def validate_compressor(comp: dict, ctx: str, require_833: bool):
+    assert float(comp["ratio"]) >= 1.0, f"{ctx}: ratio < 1"
+    assert isinstance(comp.get("sidechain"), dict), f"{ctx}: missing sidechain"
+    if require_833:
+        assert "hold" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'hold'"
+        assert "dry-wet-balance" in comp, f"{ctx}: missing EasyEffects 8.3.3 key 'dry-wet-balance'"
+
+
+def validate_limiter(lim: dict, ctx: str):
+    assert float(lim["threshold"]) <= 0.0, f"{ctx}: threshold > 0 dBFS"
+
+
+def validate_deepfilternet(dfn: dict, ctx: str):
+    for key in (
+        "bypass",
+        "input-gain",
+        "output-gain",
+        "mono-processing",
+        "attenuation-limit",
+        "min-processing-threshold",
+        "max-erb-processing-threshold",
+        "max-df-processing-threshold",
+        "min-processing-buffer",
+        "post-filter-beta",
+    ):
+        assert key in dfn, f"{ctx}: missing deepfilternet key '{key}'"
+
+
+def validate_preset(path: Path, kind: str):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert list(data.keys()) == [kind], f"{path.name}: top-level keys must be [{kind}]"
+    sec = data[kind]
+    if "blocklist" in sec:
+        assert isinstance(sec["blocklist"], list), f"{path.name}: blocklist must be list"
+    order = sec.get("plugins_order")
+    assert isinstance(order, list) and len(order) > 0, f"{path.name}: empty plugins_order"
+
+    require_833 = (
+        path.name.startswith("Honor MagicBook Pro 16 Reconstructed -")
+        or path.name.startswith("Honor MagicBook Pro 16 Mic -")
+    )
+    if require_833:
+        assert "blocklist" in sec, f"{path.name}: missing 8.3.3 key 'blocklist'"
+
+    for entry in order:
+        assert entry in sec and isinstance(sec[entry], dict), f"{path.name}: missing plugin {entry}"
+        ptype = entry.split("#")[0]
+        p = sec[entry]
+        ctx = f"{path.name}:{entry}"
+        if ptype == "equalizer":
+            validate_equalizer(p, ctx)
+        elif ptype == "compressor":
+            validate_compressor(p, ctx, require_833=require_833)
+        elif ptype == "limiter":
+            validate_limiter(p, ctx)
+        elif ptype == "deepfilternet":
+            validate_deepfilternet(p, ctx)
+        elif ptype in (
+            "autogain",
+            "filter",
+            "rnnoise",
+            "bass_enhancer",
+            "stereo_tools",
+            "crosstalk_canceller",
+            "multiband_compressor",
+            "crossfeed",
+        ):
+            assert "bypass" in p, f"{ctx}: missing 'bypass'"
+        else:
+            raise AssertionError(f"{ctx}: unsupported plugin type {ptype}")
+
+
+def main():
+    count = 0
+    for kind in ("output", "input"):
+        for p in sorted((PRESETS_ROOT / kind).glob("*.json")):
+            validate_preset(p, kind)
+            count += 1
+            print(f"OK [{kind}] {p.name}")
+    assert count > 0, "No presets found"
+    print(f"Validated {count} presets successfully.")
+
+
+if __name__ == "__main__":
+    main()

@@ -8,7 +8,8 @@
 |---|---|---|
 | **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music** | `bass_enhancer` → `compressor` → `equalizer` (Histen + Awinic `DarwinMec`) → `crosstalk_canceller` → `stereo_tools` → `limiter` | **рекомендуемый реконструированный тракт** (CC0-1.0, см. ниже) |
 | **Honor MagicBook Pro 16 Factory - Standard / Movie / Voice** | HPF 90 Гц 24 дБ/окт → заводской EQ из драйвера Honor (`Darwin`) → компрессор → Limiter | базовый заводской EQ для всех 6 динамиков |
-| **Honor MagicBook Pro 16 Mic - Calls** (вход) | HPF 90 Гц → RNNoise → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: созвоны, пары |
+| **Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet)** (вход) | HPF 90 Гц → DeepFilterNet → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: более естественный голос (EasyEffects 8.3.3, CC0-1.0) |
+| **Honor MagicBook Pro 16 Mic - Calls** (вход) | HPF 90 Гц → RNNoise → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: классический вариант с RNNoise (обновлён под 8.3.3) |
 | **Sony WH-1000XM5 - Music** | AutoEQ (oratory1990, цель Harman) → Limiter | эталонное звучание |
 | **Sony WH-1000XM5 - Music (alt Rtings)** | AutoEQ (Rtings, B&K 5128) → Limiter | альтернативная коррекция по другому стенду — сравните с основной |
 | **Sony WH-1000XM5 - Music+ GentleDynamics** | 18 Гц HPF → 8-полосный MBC GentleDynamics → AutoEQ → Limiter | «живее» и детальнее на тихой громкости |
@@ -40,9 +41,11 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 
 ## Встроенный микрофон
 
-- Пресет «Mic - Calls» — универсальная обработка для 2 цифровых микрофонов (DMIC, работают только с драйвером SOF).
+- **Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet)** — рекомендуемый вариант для встроенных цифровых микрофонов (DMIC) в EasyEffects **8.3.3**: использует встроенный в Flatpak плагин `DeepFilterNet` (`libdeep_filter_ladspa.so`, модель в комплекте) и заметно естественнее подавляет фоновый шум по сравнению с RNNoise. (Второй нейросетевой бэкенд `DPDFNet` в стандартной сборке Flatpak 8.3.3 не поставляется и требует отдельного `libdpdfnet_ladspa.so`.)
+- **Honor MagicBook Pro 16 Mic - Calls** — классический вариант с `RNNoise` (обновлён под схему компрессора `8.3.3`: добавлены `hold` и `dry-wet-balance`).
 - В SOF есть встроенное формирование луча: `alsamixer` → F6 → sof-hda-dsp → F4 → включите `Dmic0 Capture TDFB beam switch` — меньше шума сбоку.
-- Уровень — регулятор `Dmic0` там же. В Windows за шумоподавление отвечает закрытый модуль Fortemedia; RNNoise в EasyEffects — его замена.
+- Уровень — регулятор `Dmic0` там же. В Windows за шумоподавление отвечает закрытый модуль Fortemedia; DeepFilterNet / RNNoise в EasyEffects — его замена.
+- Автономная проверка схемы всех JSON-пресетов: `python3 tools/validate_presets.py`.
 
 ## Пресеты Honor Reconstructed (`CC0 1.0`, EasyEffects 8.3.3)
 
