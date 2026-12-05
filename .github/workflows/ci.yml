@@ -16,11 +16,13 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip numpy
       - name: Compile Python scripts
-        run: python -m py_compile research/windows-driver/dsp/*.py easyeffects-presets/tools/validate_presets.py
+        run: python -m py_compile research/windows-driver/dsp/*.py easyeffects-presets/tools/*.py pipewire-filter-chain/generate_pipewire_conf.py
       - name: Validate EasyEffects presets
         run: python easyeffects-presets/tools/validate_presets.py
       - name: Verify reconstructed EQ fit (< 0.2 dB)
         run: python research/windows-driver/dsp/verify_ee_eq_fit.py
+      - name: Verify native PipeWire filter-chain matches Standard preset
+        run: python pipewire-filter-chain/generate_pipewire_conf.py --check
       - name: Repository hygiene check
         run: |
           if git ls-files | grep -qiE '\.(dll|sys|bin|exe|dat)$'; then
