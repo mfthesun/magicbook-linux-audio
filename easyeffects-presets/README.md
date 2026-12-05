@@ -6,10 +6,11 @@
 
 | Пресет | Цепочка | Для чего |
 |---|---|---|
-| **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music** | `bass_enhancer` → `compressor` → `equalizer` (Histen + Awinic `DarwinMec`) → `crosstalk_canceller` → `stereo_tools` → `limiter` | **основной тракт** для всех 6 динамиков (CC0-1.0, см. ниже) |
+| **Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music** | `bass_enhancer` → `multiband_compressor` (3 полосы: `<200 Гц`, `200–3500 Гц`, `>3500 Гц`) → `equalizer` (Histen + Awinic `DarwinMec`) → `crosstalk_canceller` → `stereo_tools` → `limiter` | **основной тракт** для всех 6 динамиков (CC0-1.0, см. ниже) |
 | **Honor MagicBook Pro 16 Mic - Calls (DeepFilterNet)** (вход) | HPF 90 Гц → DeepFilterNet → EQ (разборчивость) → компрессор → Limiter | встроенный микрофон: созвоны, пары (EasyEffects 8.3.3, CC0-1.0) |
 | **Sony WH-1000XM5 - Music** | AutoEQ (oratory1990, цель Harman) → Limiter | эталонное звучание |
 | **Sony WH-1000XM5 - Music (alt Rtings)** | AutoEQ (Rtings, B&K 5128) → Limiter | альтернативная коррекция по другому стенду — сравните с основной |
+| **Sony WH-1000XM5 - Music (alt Super Review)** | AutoEQ (Super Review) → Limiter | альтернативная коррекция (больше ВЧ/воздуха) |
 | **Sony WH-1000XM5 - Music+ GentleDynamics** | 18 Гц HPF → 8-полосный MBC GentleDynamics → AutoEQ → Limiter | «живее» и детальнее на тихой громкости |
 | **Sony WH-1000XM5 - Movie** | компрессор диалогов → AutoEQ → Crossfeed → Limiter | фильмы: ровная громкость речи, меньше «звука внутри головы» |
 | **Realme Buds Air 7 Pro - Music / Music+ / Movie (ANC on)** | то же, AutoEQ по замеру с ANC | с включённым шумодавом |
@@ -48,7 +49,7 @@ MBC в «Music+» взят из [GentleDynamics](https://github.com/droidwayin/G
 
 Пресеты `Honor MagicBook Pro 16 Reconstructed - Standard / Cinema / Music` воспроизводят полный тракт Windows APO (`XistenLspa7.2.dll` + `AwinicSKTuneAPOMEC.dll` / `DarwinMec`, подробности — в `../research/windows-driver/`):
 - **Линейная АЧХ (`equalizer#0`)**: объединяет профильный EQ Histen (`30161` для Standard, `30421` для Cinema, `30401` для Music) и статический EQ + HPF 50 Гц из `DarwinMec`. Отклонение от точной модели Windows в полосе 30 Гц–18 кГц — **0,016–0,018 дБ** (проверяется скриптом `../research/windows-driver/dsp/verify_ee_eq_fit.py`).
-- **Аппроксимация нелинейных стадий**: адаптивное извлечение центра Space Audio заменено на `crosstalk_canceller#0` (`200`/`300 мкс`) + `stereo_tools#0`, полиномиальный синтез баса — на `bass_enhancer#0`, динамический EQ Awinic MSE — на `compressor#0` (с `hold` и `dry-wet-balance`), а защита динамиков MEC (`vmax`/`xmax`) — на HPF 50 Гц и `limiter#0` (`-1,0 дБ`, 4x oversampling).
+- **Аппроксимация нелинейных стадий**: адаптивное извлечение центра Space Audio заменено на `crosstalk_canceller#0` (`200`/`300 мкс`) + `stereo_tools#0`, полиномиальный синтез баса — на `bass_enhancer#0`, динамический EQ Awinic MSE (`110/200 Гц`) и защита хода диффузора MEC (`xmodel`) — на 3-полосный `multiband_compressor#0` (с отдельным жёстким лимитированием полосы `< 200 Гц`, `ratio 6:1`, `hold 10 мс`, `release 100 мс`), а защита по напряжению — на HPF 50 Гц и `limiter#0` (`-1,0 дБ`, 4x oversampling).
 - **Лицензия**: эти 3 пресета переданы в общественное достояние по **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).
 
 ## Пересборка пресетов
