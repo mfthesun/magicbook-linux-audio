@@ -31,7 +31,7 @@
 - Разбор: `python3 awinic_sktune_parse.py Standard [путь к .bin]`.
 - Секция B (смещение ~6008, работает даже в Bypass) — коррекция динамиков: Peak 500 −5 Q6, 880 −3 Q6, 1000 −3 Q6, 2200 −4 Q6, 9000 +4 Q2, shelf 13 кГц −6.
 - Секция A (~3404, зависит от режима): Standard — HPF 90 Гц 24 дБ/окт, Peak 200 −3 Q6, 450 −2 Q1, 500 −2.5 Q6, 600 −4 Q15, 4800 −6 Q6; Movie и Voice — см. `easyeffects-presets/tools/gen.py`.
-- Не расшифровано: таблицы DRC (пороги −15…−120 дБ, ~4380–5300), виртуальный бас (HPF 50/60, LPF 80, Peak 110/130 — ~1776), тип 7, секции 2036–3016.
+- Расшифрованы также таблицы 3-полосного MBDRC (`~4264–5300`, модуль `id=1` в `awinic_SKTune_config.bin`, кроссоверы `200/8000 Гц` и `400/8000 Гц`) и Dynamic EQ (`id=11` в `awinic_SKTune_config_mec.bin`: `200 Гц`, `110 Гц`, динамический вырез `150 Гц`) — см. [awinic-sktune-mec.md](awinic-sktune-mec.md) и `python3 awinic_sktune_parse.py Standard <path> --drc`. Не расшифрованы: виртуальный бас (`~1776`, модуль `id=12`), `type 7`, секция `id=6` (`2036–3020`).
 
 ## Расшифровка DSP-тракта динамиков (clean-room)
 
