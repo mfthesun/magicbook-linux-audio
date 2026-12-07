@@ -54,8 +54,8 @@
         },
         "equalizer#0": {
             "bypass": false,
-            "input-gain": -6.0,
-            "output-gain": -0.5,
+            "input-gain": 0.0,
+            "output-gain": 3.0,
             "mode": "IIR",
             "decramp": "Off",
             "split-channels": false,
@@ -276,7 +276,7 @@
             "mode": "IIR",
             "output-gain": 0.0,
             "std": "ISO226-2023",
-            "volume": -18.0
+            "volume": -10.0
         },
         "multiband_compressor#0": {
             "band0": {

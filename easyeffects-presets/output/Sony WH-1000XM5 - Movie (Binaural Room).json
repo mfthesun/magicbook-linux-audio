@@ -316,7 +316,7 @@
             "input-gain": 0.0,
             "ir-width": 100,
             "kernel-name": "WDR Control Room 1 BRIR (KU100, True Stereo, 48kHz)",
-            "output-gain": 0.0,
+            "output-gain": 3.0,
             "sofa": {
                 "azimuth": 0.0,
                 "elevation": 0.0,

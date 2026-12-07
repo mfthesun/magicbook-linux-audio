@@ -53,8 +53,8 @@
         },
         "equalizer#0": {
             "bypass": false,
-            "input-gain": -6.0,
-            "output-gain": -0.5,
+            "input-gain": 0.0,
+            "output-gain": 3.0,
             "mode": "IIR",
             "decramp": "Off",
             "split-channels": false,
