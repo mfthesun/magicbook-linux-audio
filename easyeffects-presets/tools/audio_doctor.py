@@ -4,6 +4,7 @@
 SPDX-License-Identifier: CC0-1.0
 """
 import json
+import math
 import os
 import platform
 import subprocess
@@ -75,6 +76,7 @@ def main():
 
     nodes_by_name: dict[str, dict] = {}
     bt_sinks: dict[str, tuple[int, str, str]] = {}  # mac -> (id, node.name, route_desc)
+    ee_sink_obj: dict | None = None
     names: list[str] = []
 
     for obj in dump:
@@ -87,6 +89,8 @@ def main():
             continue
         names.append(name)
         nodes_by_name[name] = props
+        if name == "easyeffects_sink":
+            ee_sink_obj = obj
         if media_class == "Audio/Sink" and name.startswith("bluez_output."):
             mac = normalize_bt_mac(name)
             rdesc = routes.get((props.get("device.id"), props.get("card.profile.device"), "Output"), "")
@@ -100,6 +104,28 @@ def main():
     check("Built-in Speaker sink", has_spk, "HiFi__Speaker__sink")
     check("Built-in Digital Mic", has_mic, "HiFi__Mic1__source")
     check("EasyEffects sink", has_ee, "active" if has_ee else "not running")
+    if ee_sink_obj is not None:
+        ee_id = ee_sink_obj.get("id", -1)
+        ee_props_list = ee_sink_obj.get("info", {}).get("params", {}).get("Props", [])
+        ee_vols: list[float] = []
+        ee_muted = False
+        for item in ee_props_list:
+            if "channelVolumes" in item and isinstance(item["channelVolumes"], list):
+                ee_vols = [float(v) for v in item["channelVolumes"]]
+            if "mute" in item:
+                ee_muted = bool(item["mute"])
+        if ee_muted:
+            check("EasyEffects sink volume", False, f"MUTED; unmute or run `wpctl set-mute {ee_id} 0`")
+        elif ee_vols and min(ee_vols) < 0.99:
+            min_v = min(ee_vols)
+            db_loss = 20.0 * math.log10(max(min_v, 1e-6))
+            check(
+                "EasyEffects sink volume",
+                False,
+                f"{min_v * 100:.0f}% ({db_loss:+.2f} dB attenuation); fix with `wpctl set-volume {ee_id} 1.0`",
+            )
+        else:
+            check("EasyEffects sink volume", True, "100% (0.0 dB)")
     check("Native PipeWire filter-chain", not (has_ee and has_pw_fc),
           "CONFLICT: both EasyEffects and native filter-chain are active!" if (has_ee and has_pw_fc)
           else ("active (standalone)" if has_pw_fc else "not loaded (no conflict)"))
