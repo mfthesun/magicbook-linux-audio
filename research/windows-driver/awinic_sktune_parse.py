@@ -14,6 +14,21 @@ BASE = 0x410
 SCENE_SIZE = 6496
 NAMES = "Bypass Game Moive Music SpaceDefaut SpaceMoive SpaceVedio SpaceVoice Standard Voice".split()
 
+MODULE_NAMES = {
+    0: "EQ Section A (mode-dependent)",
+    1: "MBDRC (3-band)",
+    2: "Peak Limiter",
+    3: "Gain / Volume (disabled)",
+    6: "Spatial / MSE Bass-DRC (Space scenes)",
+    7: "Reserved / Auxiliary (disabled)",
+    8: "EQ Section B (speaker correction)",
+    9: "Reserved / Auxiliary (disabled)",
+    10: "SDRC (Single-band DRC)",
+    12: "Virtual Bass / ABE",
+    13: "Pre-Limiter / 2-band Dynamic EQ",
+    14: "Reserved / Auxiliary (disabled)",
+}
+
 
 def I(blk: bytes, o: int) -> int:
     return struct.unpack_from("<i", blk, o)[0]
@@ -102,7 +117,9 @@ def main():
     if args.modules:
         print(f"=== TLV modules ({args.scene}) ===")
         for off, mid, msz in parse_tlv_modules(blk):
-            print(f"  id={mid:2d} offset={off:4d} size={msz:4d}")
+            en = I(blk, off)
+            label = MODULE_NAMES.get(mid, "Unknown")
+            print(f"  id={mid:2d} en={en} offset={off:4d} size={msz:4d}  {label}")
     if args.drc:
         drc = parse_mbdrc(blk)
         print(f"=== MBDRC ({args.scene}) ===")
