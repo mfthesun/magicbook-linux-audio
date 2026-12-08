@@ -30,3 +30,9 @@
   - *Clean-room примечание*: вся реконструкция выполнена исключительно методом статического анализа для обеспечения совместимости с Linux (PipeWire / EasyEffects). Проприетарные бинарные файлы, прошивки и таблицы производителей (HONOR, Realtek, Awinic, DTS) не публикуются; товарные знаки принадлежат их правообладателям.
 - `speakers-fix/` — GPL-2.0 (код для ядра Linux).
 - `easyeffects-presets/` (остальные пресеты и сторонние ресурсы) — см. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md): многополосный компрессор из [GentleDynamics](https://github.com/droidwayin/GentleDynamics) (GPL-3.0), коррекции наушников из [AutoEq](https://github.com/jaakkopasanen/AutoEq) (MIT), импульс `WDR Control Room 1 BRIR (KU100)` из набора TH Köln (CC BY-SA 3.0).
+
+## Связанные репозитории (HONOR MagicBook Pro 16 Linux)
+
+- **Сводный хаб (WMI, подсветка, upstream-патчи)**: [`mfthesun/honor-magicbook-pro-16-linux`](https://github.com/mfthesun/honor-magicbook-pro-16-linux)
+- **Сканер отпечатков `10a5:a921`**: [`mfthesun/fpc-a921`](https://github.com/mfthesun/fpc-a921) · [`libfprint` MR !717](https://gitlab.freedesktop.org/libfprint/libfprint/-/merge_requests/717)
+- **Раскладки клавиатуры**: [`mfthesun/magicbook-keyboard-layouts`](https://github.com/mfthesun/magicbook-keyboard-layouts)
