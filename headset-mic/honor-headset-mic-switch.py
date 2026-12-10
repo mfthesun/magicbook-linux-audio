@@ -10,8 +10,10 @@ Mic1 and Mic2 accordingly, without touching Bluetooth/USB microphones.
 import os
 import subprocess
 import sys
+import threading
 import time
 
+DEBOUNCE_SEC = 0.4
 ENV = {**os.environ, "LC_ALL": "C"}
 OSD_TRIGGER_PATH = os.path.join(
     os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"),
@@ -73,10 +75,26 @@ def main():
     except OSError:
         pass
 
-    last_plugged = None
+    state = {"last_plugged": None, "timer": None}
+    lock = threading.Lock()
+
+    def do_sync():
+        with lock:
+            state["timer"] = None
+            state["last_plugged"] = sync_source(state["last_plugged"])
+
+    def schedule_sync():
+        with lock:
+            if state["timer"] is not None:
+                state["timer"].cancel()
+            t = threading.Timer(DEBOUNCE_SEC, do_sync)
+            t.daemon = True
+            t.start()
+            state["timer"] = t
+
     while True:
         try:
-            last_plugged = sync_source(last_plugged)
+            do_sync()
             proc = subprocess.Popen(
                 ["pactl", "subscribe"],
                 stdout=subprocess.PIPE,
@@ -86,10 +104,14 @@ def main():
             )
             for line in proc.stdout:
                 if any(k in line for k in (" sink ", " card ", " on sink", " on card")):
-                    last_plugged = sync_source(last_plugged)
+                    schedule_sync()
             proc.wait()
         except Exception as e:
             print(f"subscribe error: {e}", flush=True)
+        with lock:
+            if state["timer"] is not None:
+                state["timer"].cancel()
+                state["timer"] = None
         time.sleep(2)
 
 
