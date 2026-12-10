@@ -1,0 +1,11 @@
+[Unit]
+Description=HONOR MagicBook DRA-XX 3.5mm headset microphone auto-switch
+After=pipewire-pulse.service wireplumber.service
+
+[Service]
+ExecStart=/usr/bin/python3 %h/.local/bin/honor-headset-mic-switch.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target
