@@ -54,11 +54,11 @@ def resolve_route(props: dict, direction: str, routes: dict[tuple[int, int, str]
     return props.get("device.profile.description") or fallback
 
 
-def find_devices(sony_preset: str, realme_preset: str) -> tuple[dict | None, dict | None, list[tuple[dict, str]]]:
+def find_devices(sony_preset: str, realme_preset: str) -> tuple[dict | None, list[dict], list[tuple[dict, str]]]:
     dump = json.loads(subprocess.check_output(["pw-dump"], text=True))
     routes = build_route_map(dump)
     spk = None
-    mic = None
+    mics: list[dict] = []
     bt_sinks: list[tuple[dict, str]] = []
 
     for obj in dump:
@@ -76,11 +76,17 @@ def find_devices(sony_preset: str, realme_preset: str) -> tuple[dict | None, dic
                 "device-profile": resolve_route(props, "Output", routes, "Speaker"),
             }
         elif "HiFi__Mic1__source" in name:
-            mic = {
+            mics.append({
                 "device": name,
                 "device-description": desc or "Digital Microphone",
                 "device-profile": resolve_route(props, "Input", routes, "Digital Microphone"),
-            }
+            })
+        elif "HiFi__Mic2__source" in name:
+            mics.append({
+                "device": name,
+                "device-description": desc or "Stereo Microphone",
+                "device-profile": resolve_route(props, "Input", routes, "Stereo Microphone"),
+            })
         elif media_class == "Audio/Sink" and name.startswith("bluez_output."):
             low = desc.lower()
             preset = None
@@ -100,7 +106,7 @@ def find_devices(sony_preset: str, realme_preset: str) -> tuple[dict | None, dic
                     )
                 )
 
-    return spk, mic, bt_sinks
+    return spk, mics, bt_sinks
 
 
 def write_autoload(directory: Path, info: dict, preset_name: str, kind: str):
@@ -120,16 +126,16 @@ def main():
     parser.add_argument("--realme-preset", default="Realme Buds Air 7 Pro - Music (ANC on)")
     args = parser.parse_args()
 
-    spk, mic, bt_sinks = find_devices(args.sony_preset, args.realme_preset)
+    spk, mics, bt_sinks = find_devices(args.sony_preset, args.realme_preset)
     if not spk:
         print("WARNING: Built-in Speaker sink (HiFi__Speaker__sink) not found in pw-dump.")
-    if not mic:
-        print("WARNING: Built-in DMIC source (HiFi__Mic1__source) not found in pw-dump.")
+    if not mics:
+        print("WARNING: Built-in DMIC/Headset Mic sources not found in pw-dump.")
 
     for base in detect_ee_data_dirs():
         if spk:
             write_autoload(base / "autoload/output", spk, args.speaker_preset, "output")
-        if mic:
+        for mic in mics:
             write_autoload(base / "autoload/input", mic, args.mic_preset, "input")
         for bt_info, preset_name in bt_sinks:
             write_autoload(base / "autoload/output", bt_info, preset_name, "output")

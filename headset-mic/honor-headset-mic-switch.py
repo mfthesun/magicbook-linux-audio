@@ -13,6 +13,11 @@ import sys
 import time
 
 ENV = {**os.environ, "LC_ALL": "C"}
+OSD_TRIGGER_PATH = os.path.join(
+    os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"),
+    "honor-dra-osd",
+)
+IS_RU = (os.environ.get("LC_ALL") or os.environ.get("LANG") or "").startswith("ru")
 HP_SINK = "alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Headphones__sink"
 MIC1_SOURCE = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
 MIC2_SOURCE = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic2__source"
@@ -20,6 +25,14 @@ MIC2_SOURCE = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mi
 
 def run(args):
     return subprocess.run(args, capture_output=True, text=True, timeout=5, env=ENV)
+
+
+def emit_osd(icon, text):
+    try:
+        with open(OSD_TRIGGER_PATH, "w") as f:
+            f.write(f"{icon}\t{text}\t{time.time_ns()}\n")
+    except OSError as e:
+        print(f"emit_osd error: {e}", flush=True)
 
 
 def sync_source(last_plugged):
@@ -36,9 +49,15 @@ def sync_source(last_plugged):
     if plugged and cur == MIC1_SOURCE:
         run(["pactl", "set-default-source", MIC2_SOURCE])
         print(f"headset plugged -> default source: {MIC2_SOURCE}", flush=True)
+        if last_plugged is not None:
+            emit_osd("audio-input-microphone-symbolic",
+                     "Микрофон: Гарнитура" if IS_RU else "Mic: Headset")
     elif not plugged and cur == MIC2_SOURCE:
         run(["pactl", "set-default-source", MIC1_SOURCE])
         print(f"headset unplugged -> default source: {MIC1_SOURCE}", flush=True)
+        if last_plugged is not None:
+            emit_osd("audio-input-microphone-symbolic",
+                     "Микрофон: Встроенный" if IS_RU else "Mic: Built-in")
     return plugged
 
 
@@ -46,6 +65,13 @@ def main():
     if "--once" in sys.argv:
         sync_source(None)
         return
+
+    try:
+        if not os.path.exists(OSD_TRIGGER_PATH):
+            with open(OSD_TRIGGER_PATH, "w") as f:
+                f.write("")
+    except OSError:
+        pass
 
     last_plugged = None
     while True:
