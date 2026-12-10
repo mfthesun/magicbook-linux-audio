@@ -7,17 +7,19 @@ However, UCM2 switches the output sink to HiFi__Headphones__sink on jack plug.
 This daemon watches `pactl subscribe` and switches the default source between
 Mic1 and Mic2 accordingly, without touching Bluetooth/USB microphones.
 """
+import os
 import subprocess
 import sys
 import time
 
+ENV = {**os.environ, "LC_ALL": "C"}
 HP_SINK = "alsa_output.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Headphones__sink"
 MIC1_SOURCE = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic1__source"
 MIC2_SOURCE = "alsa_input.pci-0000_00_1f.3-platform-skl_hda_dsp_generic.HiFi__Mic2__source"
 
 
 def run(args):
-    return subprocess.run(args, capture_output=True, text=True, timeout=5)
+    return subprocess.run(args, capture_output=True, text=True, timeout=5, env=ENV)
 
 
 def sync_source(last_plugged):
@@ -54,9 +56,10 @@ def main():
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 text=True,
+                env=ENV,
             )
             for line in proc.stdout:
-                if " sink " in line or " card " in line:
+                if any(k in line for k in (" sink ", " card ", " on sink", " on card")):
                     last_plugged = sync_source(last_plugged)
             proc.wait()
         except Exception as e:
