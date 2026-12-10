@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Enables the 4 woofers of HONOR MagicBook Pro 16 2024 (DRA-XX) on any Linux distribution.
+# Enables the top speakers (tweeters, pin 0x14) and wired headset mic of HONOR MagicBook Pro 16 2024 (DRA-XX) on any Linux distribution.
 #  * with DKMS (Ubuntu, Debian, Fedora, ALT, Arch...): registers a DKMS package -> auto-rebuild on kernel updates
 #  * without DKMS: builds and installs the module for the running kernel (re-run after kernel updates)
 # Secure Boot: the module is signed with a MOK key (DKMS key or our own), enrollment is requested once.
