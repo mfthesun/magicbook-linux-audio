@@ -16,7 +16,11 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip numpy
       - name: Compile Python scripts
-        run: python -m py_compile research/windows-driver/dsp/*.py easyeffects-presets/tools/*.py pipewire-filter-chain/generate_pipewire_conf.py
+        run: python -m py_compile research/windows-driver/dsp/*.py easyeffects-presets/tools/*.py pipewire-filter-chain/generate_pipewire_conf.py headset-mic/honor-headset-mic-switch.py
+      - name: Check shell scripts
+        run: |
+          bash -n headset-mic/install-autoswitch.sh
+          shellcheck -S error headset-mic/install-autoswitch.sh
       - name: Validate EasyEffects presets
         run: python easyeffects-presets/tools/validate_presets.py
       - name: Verify reconstructed EQ fit (< 0.2 dB)
