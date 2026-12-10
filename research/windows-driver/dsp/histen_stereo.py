@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Clean-room Honor Histen Space Audio (XistenLspa7.2.dll) offline model & verification.
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import argparse
 import json

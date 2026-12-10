@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Clean-room Awinic SKTune MEC (lib_apo_awinic_mec.dll) offline protection model & verification.
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import argparse
 import json

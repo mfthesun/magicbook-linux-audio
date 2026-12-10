@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sync EasyEffects upstream JSON schema from wwmm/easyeffects (kcfg + *_preset.cpp).
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import argparse
 import json

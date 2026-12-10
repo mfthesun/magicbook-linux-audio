@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Auto-configure EasyEffects 8.x Autoload for HONOR MagicBook Pro 16 and connected BT headsets via pw-dump.
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import argparse
 import json

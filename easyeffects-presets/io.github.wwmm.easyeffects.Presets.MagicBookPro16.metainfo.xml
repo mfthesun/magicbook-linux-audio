@@ -10,7 +10,7 @@
   <url type="homepage">https://github.com/mfthesun/magicbook-linux-audio</url>
   <url type="vcs-browser">https://github.com/mfthesun/magicbook-linux-audio</url>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>CC0-1.0 AND MIT AND GPL-3.0-only AND CC-BY-SA-3.0</project_license>
+  <project_license>MIT AND GPL-3.0-only AND CC-BY-SA-3.0</project_license>
   <description>
     <p>EasyEffects 8.3.3 output and input presets for the HONOR MagicBook Pro 16 2024 (DRA-XX), featuring clean-room reconstructed Histen + Awinic DarwinMec speaker DSP presets (Standard, Cinema, Music, Night), DeepFilterNet microphone calls preset, and AutoEq / measured WDR Control Room 1 BRIR headphone presets.</p>
   </description>

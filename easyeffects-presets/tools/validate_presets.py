@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Standalone EasyEffects 8.x/8.3.3 preset JSON validator (stdlib only).
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import json
 import sys

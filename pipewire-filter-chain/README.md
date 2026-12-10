@@ -1,6 +1,6 @@
 # Нативный PipeWire `filter-chain` (без EasyEffects)
 
-> Лицензия: **CC0 1.0 Universal** (`../LICENSE-CC0-1.0`).
+> Лицензия: **MIT** (`../LICENSE`).
 
 Если вы хотите применять реконструированный DSP для встроенных динамиков **HONOR MagicBook Pro 16 2024** напрямую в PipeWire — без GUI, без Flatpak и без фонового процесса EasyEffects — используйте этот модуль `libpipewire-module-filter-chain`.
 

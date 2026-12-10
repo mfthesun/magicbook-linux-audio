@@ -1,4 +1,4 @@
-# Скрипты верификации DSP (`CC0-1.0`)
+# Скрипты верификации DSP (`MIT`)
 
 Автономные clean-room скрипты для проверки реконструированных моделей и пресетов EasyEffects 8.3.3:
 
@@ -6,4 +6,4 @@
 - `histen_stereo.py` — модель Histen Space Audio (`XistenLoudspeakerSPA.xml`), принимает `--pkg` или `HONOR_APO_PKG` (по умолчанию `../raw/2026-11-28-histen-full-audit`).
 - `awinic_mec.py` — модель защиты Awinic SKTune MEC (`awinic_SKTune_config_mec.bin`), принимает `--pkg` или `HONOR_APO_PKG`.
 
-Лицензия на эти скрипты: **CC0 1.0 Universal** (`../../../LICENSE-CC0-1.0`).
+Лицензия на эти скрипты: **MIT** (`../../../LICENSE`).

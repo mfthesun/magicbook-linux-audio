@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify EasyEffects 8.3.3 Reconstructed presets (< 0.2 dB across 30 Hz-18 kHz) standalone.
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import json
 import math

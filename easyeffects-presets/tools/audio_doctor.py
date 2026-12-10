@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Diagnostic tool (--doctor) for HONOR MagicBook Pro 16 Linux audio stack.
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: MIT
 """
 import json
 import math
